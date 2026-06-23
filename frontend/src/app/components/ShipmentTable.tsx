@@ -27,10 +27,13 @@ export default function ShipmentTable({ shipments, updateShipment, removeShipmen
               <th className="px-3 py-4 text-left text-[13px] font-semibold min-w-[100px]">Thermo</th>
               <th className="px-3 py-4 text-left text-[13px] font-semibold min-w-[110px]">Distance</th>
               <th className="px-3 py-4 text-left text-[13px] font-semibold min-w-[110px]">Intermodal</th>
-              <th className="px-3 py-4 text-left text-[13px] font-semibold min-w-[130px]">Category</th>
+              <th className="px-3 py-4 text-left text-[13px] font-semibold min-w-[160px]">
+                Prediction
+              </th>
               <th className="px-3 py-4 text-center text-[13px] font-semibold min-w-[60px]">Action</th>
             </tr>
           </thead>
+
           <tbody>
             {shipments.map((shipment, index) => (
               <tr
@@ -40,6 +43,7 @@ export default function ShipmentTable({ shipments, updateShipment, removeShipmen
                 <td className="px-3 py-3 text-[13px] text-muted-foreground font-medium">
                   {index + 1}
                 </td>
+
                 <td className="px-3 py-3">
                   <input
                     type="date"
@@ -48,6 +52,7 @@ export default function ShipmentTable({ shipments, updateShipment, removeShipmen
                     className="w-full px-3 py-2 text-[13px] border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-[#1e3a8a] bg-input-background"
                   />
                 </td>
+
                 <td className="px-3 py-3">
                   <input
                     type="text"
@@ -57,6 +62,7 @@ export default function ShipmentTable({ shipments, updateShipment, removeShipmen
                     className="w-full px-3 py-2 text-[13px] border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-[#1e3a8a] bg-input-background"
                   />
                 </td>
+
                 <td className="px-3 py-3">
                   <input
                     type="text"
@@ -66,6 +72,7 @@ export default function ShipmentTable({ shipments, updateShipment, removeShipmen
                     className="w-full px-3 py-2 text-[13px] border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-[#1e3a8a] bg-input-background"
                   />
                 </td>
+
                 <td className="px-3 py-3">
                   <input
                     type="number"
@@ -75,6 +82,7 @@ export default function ShipmentTable({ shipments, updateShipment, removeShipmen
                     className="w-full px-3 py-2 text-[13px] border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-[#1e3a8a] bg-input-background"
                   />
                 </td>
+
                 <td className="px-3 py-3">
                   <input
                     type="text"
@@ -84,6 +92,7 @@ export default function ShipmentTable({ shipments, updateShipment, removeShipmen
                     className="w-full px-3 py-2 text-[13px] border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-[#1e3a8a] bg-input-background"
                   />
                 </td>
+
                 <td className="px-3 py-3">
                   <select
                     value={shipment.crossdock}
@@ -94,6 +103,7 @@ export default function ShipmentTable({ shipments, updateShipment, removeShipmen
                     <option value="Yes">Yes</option>
                   </select>
                 </td>
+
                 <td className="px-3 py-3">
                   <select
                     value={shipment.adr}
@@ -104,6 +114,7 @@ export default function ShipmentTable({ shipments, updateShipment, removeShipmen
                     <option value="Yes">Yes</option>
                   </select>
                 </td>
+
                 <td className="px-3 py-3">
                   <select
                     value={shipment.express}
@@ -114,6 +125,7 @@ export default function ShipmentTable({ shipments, updateShipment, removeShipmen
                     <option value="Yes">Yes</option>
                   </select>
                 </td>
+
                 <td className="px-3 py-3">
                   <select
                     value={shipment.thermo}
@@ -124,6 +136,7 @@ export default function ShipmentTable({ shipments, updateShipment, removeShipmen
                     <option value="Yes">Yes</option>
                   </select>
                 </td>
+
                 <td className="px-3 py-3">
                   <input
                     type="number"
@@ -133,6 +146,7 @@ export default function ShipmentTable({ shipments, updateShipment, removeShipmen
                     className="w-full px-3 py-2 text-[13px] border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-[#1e3a8a] bg-input-background"
                   />
                 </td>
+
                 <td className="px-3 py-3">
                   <select
                     value={shipment.intermodal}
@@ -143,13 +157,24 @@ export default function ShipmentTable({ shipments, updateShipment, removeShipmen
                     <option value="Yes">Yes</option>
                   </select>
                 </td>
+
                 <td className="px-3 py-3">
                   {shipment.predictedCategory ? (
-                    <CategoryBadge category={shipment.predictedCategory} />
+                    <div className="flex flex-col gap-1">
+                      <CategoryBadge category={shipment.predictedCategory} />
+
+                      <span className="text-[12px] text-muted-foreground">
+                        {shipment.confidencePercentage !== null &&
+                        shipment.confidencePercentage !== undefined
+                          ? `${shipment.confidencePercentage}% confidence`
+                          : 'Confidence not available'}
+                      </span>
+                    </div>
                   ) : (
                     <span className="text-[13px] text-muted-foreground italic">-</span>
                   )}
                 </td>
+
                 <td className="px-3 py-3 text-center">
                   <button
                     onClick={() => removeShipment(shipment.id)}

@@ -5,6 +5,13 @@ import SummaryPanel from "./app/components/SummaryPanel";
 import RecentPredictions from "./app/components/RecentPredictions";
 import { Shipment, PredictionHistory } from './app/types';
 
+type BackendPrediction = {
+  id: string;
+  predictedCategory?: string;
+  predictedPriceCategory?: string;
+  confidencePercentage?: number;
+};
+
 export default function App() {
   const [shipments, setShipments] = useState<Shipment[]>([
     {
@@ -20,7 +27,8 @@ export default function App() {
       thermo: 'No',
       distance: '',
       intermodal: 'No',
-      predictedCategory: null
+      predictedCategory: null,
+      confidencePercentage: null
     }
   ]);
 
@@ -41,8 +49,10 @@ export default function App() {
       thermo: 'No',
       distance: '',
       intermodal: 'No',
-      predictedCategory: null
+      predictedCategory: null,
+      confidencePercentage: null
     };
+
     setShipments([...shipments, newShipment]);
   };
 
@@ -54,43 +64,86 @@ export default function App() {
 
   const updateShipment = (id: string, field: keyof Shipment, value: string) => {
     setShipments(shipments.map(s =>
-      s.id === id ? { ...s, [field]: value } : s
+      s.id === id
+        ? {
+            ...s,
+            [field]: value,
+            predictedCategory: null,
+            confidencePercentage: null
+          }
+        : s
     ));
   };
 
   const predictCategories = async () => {
     setIsPredicting(true);
 
-    // Simulate API call with mock predictions
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    try {
+      const response = await fetch("http://localhost:5005/api/predict", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          shipments: shipments
+        })
+      });
 
-    const categories = ['A', 'B', 'C', 'D', 'E'];
-    const updatedShipments = shipments.map((shipment) => ({
-      ...shipment,
-      predictedCategory: categories[Math.floor(Math.random() * categories.length)]
-    }));
+      const result = await response.json();
 
-    setShipments(updatedShipments);
+      if (!response.ok || result.status !== "success") {
+        throw new Error(result.message || result.error || "Prediction failed");
+      }
 
-    // Add to history
-    const historyEntry: PredictionHistory = {
-      id: Date.now().toString(),
-      timestamp: new Date().toLocaleString(),
-      shipmentCount: shipments.length,
-      shipments: updatedShipments
-    };
-    setHistory([historyEntry, ...history].slice(0, 5));
+      const updatedShipments = shipments.map((shipment) => {
+        const prediction = result.predictions.find(
+          (p: BackendPrediction) => String(p.id) === String(shipment.id)
+        );
 
-    setIsPredicting(false);
+        if (!prediction) {
+          return shipment;
+        }
+
+        return {
+          ...shipment,
+          predictedCategory:
+            prediction.predictedCategory ||
+            prediction.predictedPriceCategory ||
+            null,
+          confidencePercentage:
+            prediction.confidencePercentage !== undefined
+              ? prediction.confidencePercentage
+              : null
+        };
+      });
+
+      setShipments(updatedShipments);
+
+      const historyEntry: PredictionHistory = {
+        id: Date.now().toString(),
+        timestamp: new Date().toLocaleString(),
+        shipmentCount: shipments.length,
+        shipments: updatedShipments
+      };
+
+      setHistory([historyEntry, ...history].slice(0, 5));
+    } catch (error) {
+      console.error("Prediction error:", error);
+      alert("Something went wrong while predicting the categories. Check if the backend is running.");
+    } finally {
+      setIsPredicting(false);
+    }
   };
 
   const getCategoryDistribution = () => {
     const distribution: Record<string, number> = {};
+
     shipments.forEach(s => {
       if (s.predictedCategory) {
         distribution[s.predictedCategory] = (distribution[s.predictedCategory] || 0) + 1;
       }
     });
+
     return distribution;
   };
 
@@ -110,6 +163,7 @@ export default function App() {
                 Predict shipment price categories using historical transport data
               </p>
             </div>
+
             <div className="flex items-center gap-4">
               <button
                 onClick={addShipment}
@@ -118,6 +172,7 @@ export default function App() {
                 <Plus className="w-5 h-5" />
                 Add Shipment
               </button>
+
               <button
                 onClick={predictCategories}
                 disabled={isPredicting || shipments.length === 0}
