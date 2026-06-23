@@ -12,6 +12,10 @@ export interface Shipment {
   distance: string;
   intermodal: 'Yes' | 'No';
   predictedCategory: string | null;
+<<<<<<< HEAD
+=======
+  confidencePercentage: number | null;
+>>>>>>> dev-frontend
 }
 
 export interface PredictionHistory {
